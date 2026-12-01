@@ -12232,123 +12232,144 @@ JUMP:
 
 
 (*----------------------------------------------------------------------------*)
-(*  .LONGA|.LONGI ON/OFF						      *)
+(*  .LONGA|.LONGI ON/OFF                                                      *)
 (*----------------------------------------------------------------------------*)
    __longa, __longi:
          if macro_rept_if_test then begin
 
-	  if ety<>'' then save_lab(ety,adres,bank,zm);
+      if ety<>'' then save_lab(ety,adres,bank,zm);
 
-	  omin_spacje(i, zm);
+      omin_spacje(i, zm);
 
-	  str := get_lab(i,zm, false);
+      str := get_lab(i,zm, false);
 
-	  if not(opt and opt_C>0) then blad(zm, 14);
+      if not(opt and opt_C>0) then blad(zm, 14);
 
-	  if (str='') or ((str <> 'ON') and (str <> 'OFF')) then blad(zm, 58);
+      if (str='') or ((str <> 'ON') and (str <> 'OFF')) then blad(zm, 58);
 
-	  if (str='ON') or (str='16') then v:=16 else v:=8;
+      if str='ON' then v:=16 else v:=8;
 
-	  if mne.l = __longa then
-	   longa := v
-	  else
-	   longi := v;
+      // .LONGA/.LONGI assert the CPU register width, so keep both the
+      // width-forcing state (longa/longi) and the tracked state (asize/isize)
+      // in sync. Otherwise OPT T+ reports "Bad register size" (63) when the
+      // tracker still holds the previous SEP/REP state. No code is emitted.
 
-	  save_lst(' ');
+      if mne.l = __longa then begin
+       longa := v;
+       asize := v;
+      end else begin
+       longi := v;
+       isize := v;
+      end;
 
-	  ety:='';
+      save_lst(' ');
 
-	 end;
+      ety:='';
+
+     end;
 
 
 (*----------------------------------------------------------------------------*)
-(*  .A8 ; .A16 ; .AI8 ; .AI16						      *)
+(*  .A8 ; .A16 ; .AI8 ; .AI16                                                 *)
 (*----------------------------------------------------------------------------*)
    __a, __ai:
          if macro_rept_if_test then begin
 
-	  if ety<>'' then save_lab(ety,adres,bank,zm);
+      if ety<>'' then save_lab(ety,adres,bank,zm);
 
-	  if mne.l = __a then
-	   ety := '.A'
-	  else
-	   ety := '.AI';
+      if mne.l = __a then
+       ety := '.A'
+      else
+       ety := '.AI';
 
-	  omin_spacje(i, zm);
+      omin_spacje(i, zm);
 
-	  str:=read_dec(i,zm);
+      str:=read_dec(i,zm);
 
-	  if (str='8') or (str='16') then begin
+      if (str='8') or (str='16') then begin
 
-	   if not(opt and opt_C>0) then blad(zm, 14);
+       if not(opt and opt_C>0) then blad(zm, 14);
 
-	   if str='8' then
-	    mne.h[0] := ord(SEP)
-	   else
-	    mne.h[0] := ord(REP);
+       if str='8' then
+        mne.h[0] := ord(SEP)
+       else
+        mne.h[0] := ord(REP);
 
-	   if mne.l = __a then
+       if mne.l = __a then
             mne.h[1]:=$20
-	   else
+       else
             mne.h[1]:=$30;
 
-	  end else
+      end else
            blad_und(a,ety+str,68);
 
-	  reg_size(mne.h[1], t_MXinst(mne.h[0]) );
+      reg_size(mne.h[1], t_MXinst(mne.h[0]) );
 
-	  mne.l := 2;
+      // .A8/.A16/.AI8/.AI16 emit SEP/REP, so also update the width-forcing
+      // state (.LONGA/.LONGI logic). Otherwise immediate operands stay
+      // value-sized and OPT T+ reports "Bad register size" (63) unless the
+      // user additionally writes .LONGA or an explicit .W suffix.
+      if str='16' then v:=16 else v:=8;
+      longa := v;
+      if mne.l = __ai then longi := v;
 
-	  //save_lst('a');
+      mne.l := 2;
 
-	  ety:='';
+      //save_lst('a');
 
-	 end;
+      ety:='';
+
+     end;
 
 
 (*----------------------------------------------------------------------------*)
-(*  .I8 ; .I16 ; .IA8 ; .IA16						      *)
+(*  .I8 ; .I16 ; .IA8 ; .IA16                                                 *)
 (*----------------------------------------------------------------------------*)
    __i, __ia:
          if macro_rept_if_test then begin
 
-	  if ety<>'' then save_lab(ety,adres,bank,zm);
+      if ety<>'' then save_lab(ety,adres,bank,zm);
 
-	  if mne.l = __i then
-	   ety := '.I'
-	  else
-	   ety := '.IA';
+      if mne.l = __i then
+       ety := '.I'
+      else
+       ety := '.IA';
 
-	  omin_spacje(i, zm);
+      omin_spacje(i, zm);
 
-	  str:=read_dec(i,zm);
+      str:=read_dec(i,zm);
 
-	  if (str='8') or (str='16') then begin
+      if (str='8') or (str='16') then begin
 
-	   if not(opt and opt_C>0) then blad(zm, 14);
+       if not(opt and opt_C>0) then blad(zm, 14);
 
-	   if str='8' then
-	    mne.h[0] := ord(SEP)
-	   else
-	    mne.h[0] := ord(REP);
+       if str='8' then
+        mne.h[0] := ord(SEP)
+       else
+        mne.h[0] := ord(REP);
 
-	   if mne.l = __i then
+       if mne.l = __i then
             mne.h[1]:=$10
-	   else
+       else
             mne.h[1]:=$30;
 
-	  end else
+      end else
            blad_und(a,ety+str,68);
 
-	  reg_size(mne.h[1], t_MXinst(mne.h[0]) );
+      reg_size(mne.h[1], t_MXinst(mne.h[0]) );
 
-	  mne.l := 2;
+      // .I8/.I16/.IA8/.IA16: keep the width-forcing state in sync as well.
+      if str='16' then v:=16 else v:=8;
+      longi := v;
+      if mne.l = __ia then longa := v;
 
-	  //save_lst('a');
+      mne.l := 2;
 
-	  ety:='';
+      //save_lst('a');
 
-	 end;
+      ety:='';
+
+     end;
 
 
 (*----------------------------------------------------------------------------*)
@@ -15804,6 +15825,11 @@ begin
 
   opt := optDefault;
   atr := atrDefault;
+
+  // 65816 register-width state must not leak from the previous pass,
+  // otherwise code before the first .LONGA/.A16/REP can phase-shift.
+  longa := 0; longi := 0;
+  asize := 8; isize := 8;
 
   hea:=true; first_org:=true; if_test:=true; TestWhileOpt:=true;
   exProcTest:=true;
