@@ -6,7 +6,7 @@
 (*  .LOCAL, .MACRO, .PROC, .STRUCT, .ARRAY, .REPT, .PAGES, .ENUM              *)
 (*  #WHILE, #IF, #ELSE, #END, #CYCLE                                          *)
 (*                                                                            *)
-(*  last change: 2026-11-17                                                   *)
+(*  last change: 2026-12-06                                                   *)
 (*----------------------------------------------------------------------------*)
 
 //  Compile using Free Pascal Compiler https://www.freepascal.org/
@@ -12566,7 +12566,20 @@ JUMP:
 	   radix:=10;
 	  end;
 
-          wypisz(i,zm);
+
+	  if exclude_proc then begin
+
+	   exProcTest := false;
+           exclude_proc:= false;
+
+           wypisz(i,zm);
+
+	   exProcTest := true; 
+           exclude_proc:= true;
+
+	  end else
+           wypisz(i,zm);
+
 
 	  radix:=16;
 

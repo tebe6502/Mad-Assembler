@@ -1,3 +1,6 @@
+2026-12-06
+- .PRINT nie powoduje już oznaczenia etykieta procedury jako w użyciu przy aktywnym przełączniku -X (exclude unreferenced procedures...)
+
 2026-12-02
 - keep .A*/.I*, .LONGA/.LONGI and OPT T+ register-width state in…
 
