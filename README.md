@@ -53,3 +53,4 @@ Max. amount of labels and macros is limited to PC's memory size. Single listing'
 * [Jump!](https://github.com/dinadan67/jump-for-mads)
 * [Frog](https://github.com/trekawek/frog)
 * [CHLEBA](https://github.com/viktorcech/chleba)
+* [Detonationix](https://github.com/matosimi/Detonationix/tree/master)
