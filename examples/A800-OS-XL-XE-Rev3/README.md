@@ -8,6 +8,7 @@ mads Atari_XL-XE_OS_Rev.3.asm -o:Atari_XL-XE_OS_Rev.3.rom -t:Atari_XL-XE_OS_Rev.
 
 Result:
 
+```
 Assembling OS-XL/XE-Rev3 on MADS
 --------------------------------
 $0004 free bytes from $CB52-$CB55
@@ -22,4 +23,4 @@ $0003 free bytes from $FFEB-$FFED
 Writing object file...
 18555 lines of source assembled in 3 pass
 16384 bytes written to the object file
-
+```
